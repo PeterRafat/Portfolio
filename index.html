@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Peter Rafat — Frontend Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #16161f;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #f0f0f8;
+    --muted: #8888aa;
+    --border: rgba(108,99,255,0.18);
+    --card: rgba(22,22,31,0.85);
+    --glow: rgba(108,99,255,0.35);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    opacity: 0.5;
+  }
+  body:hover #cursor-ring { opacity: 0.8; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.5;
+  }
+
+  /* Background orbs */
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); pointer-events: none; z-index: 0;
+    animation: orb-float 8s ease-in-out infinite alternate;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(108,99,255,0.12); top: -150px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(255,101,132,0.08); bottom: 100px; left: -100px; animation-delay: 3s; }
+  .orb3 { width: 300px; height: 300px; background: rgba(67,233,123,0.06); top: 40%; left: 40%; animation-delay: 5s; }
+  @keyframes orb-float {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(30px) scale(1.05); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5%;
+    background: rgba(10,10,15,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    animation: slide-down 0.6s ease both;
+  }
+  @keyframes slide-down { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.3rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.9rem;
+    font-weight: 500; letter-spacing: 0.04em;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px; background: var(--accent);
+    transform: scaleX(0); transition: transform 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* Sections */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+    padding: 8rem 5% 5rem;
+    overflow: hidden;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(108,99,255,0.12);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem; border-radius: 100px;
+    margin-bottom: 1.5rem;
+    animation: fade-up 0.6s 0.3s ease both;
+  }
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 9vw, 7rem);
+    font-weight: 800; line-height: 1;
+    letter-spacing: -0.02em;
+    animation: fade-up 0.7s 0.45s ease both;
+  }
+  .hero-name span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, #ffd54f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--muted); max-width: 560px; margin: 1.5rem auto;
+    font-weight: 300; line-height: 1.7;
+    animation: fade-up 0.7s 0.6s ease both;
+  }
+  .hero-ctas {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    margin-top: 2rem;
+    animation: fade-up 0.7s 0.75s ease both;
+  }
+  .btn-primary {
+    padding: 0.85rem 2rem; border-radius: 100px;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 0.95rem;
+    text-decoration: none; border: none; cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 24px rgba(108,99,255,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(108,99,255,0.6); }
+  .btn-outline {
+    padding: 0.85rem 2rem; border-radius: 100px;
+    background: transparent;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 0.95rem;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.2); cursor: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); background: rgba(108,99,255,0.08); }
+
+  .hero-socials {
+    display: flex; gap: 1.5rem; margin-top: 3rem;
+    animation: fade-up 0.7s 0.9s ease both;
+  }
+  .hero-socials a {
+    color: var(--muted); text-decoration: none; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 0.4rem;
+    transition: color 0.2s;
+  }
+  .hero-socials a:hover { color: var(--accent); }
+  .social-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); display: inline-block;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em;
+    animation: fade-up 0.7s 1.1s ease both;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scroll-anim 2s infinite;
+  }
+  @keyframes scroll-anim {
+    0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+    50% { opacity: 1; transform: scaleY(1); transform-origin: top; }
+    100% { opacity: 0; transform: scaleY(1); transform-origin: bottom; }
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex; justify-content: center; flex-wrap: wrap;
+    gap: 3rem; padding: 3rem 5%;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: rgba(16,16,24,0.5);
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; letter-spacing: 0.06em; }
+
+  /* Section headings */
+  .section-header {
+    text-align: center; margin-bottom: 4rem;
+  }
+  .section-tag {
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); font-weight: 500; margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+  }
+
+  /* ABOUT */
+  #about { padding: 7rem 5%; }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    align-items: center; max-width: 1100px; margin: 0 auto;
+  }
+  .about-visual {
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .about-avatar {
+    width: 280px; height: 350px; border-radius: 40px;
+    padding: 4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), #ffd54f);
+    position: relative; z-index: 1;
+    overflow: hidden;
+    animation: float 4s ease-in-out infinite;
+  }
+  .about-avatar img {
+    width: 100%; height: 100%;
+    display: block;
+    border-radius: 36px;
+    object-fit: cover;
+    object-position: center top;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .about-avatar::before {
+    content: ''; position: absolute; inset: -2px; border-radius: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    z-index: -1; filter: blur(20px); opacity: 0.5;
+  }
+  .about-rings {
+    position: absolute; inset: -30px;
+    border: 1px solid rgba(108,99,255,0.15); border-radius: 60px;
+    animation: ring-pulse 3s ease-in-out infinite;
+  }
+  .about-rings::before {
+    content: ''; position: absolute; inset: -20px;
+    border: 1px solid rgba(255,101,132,0.1); border-radius: 80px;
+    animation: ring-pulse 3s 1s ease-in-out infinite;
+  }
+  @keyframes ring-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.04); opacity: 1; }
+  }
+  .about-text h2 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700; margin-bottom: 1rem; }
+  .about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; font-size: 0.95rem; }
+  .about-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+  .chip {
+    padding: 0.35rem 0.9rem; border-radius: 100px;
+    border: 1px solid var(--border); font-size: 0.8rem; color: var(--muted);
+    background: rgba(108,99,255,0.05);
+    transition: all 0.2s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,0.1); }
+
+  /* SKILLS */
+  #skills { padding: 5rem 5%; }
+  .skills-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem; max-width: 1100px; margin: 0 auto;
+  }
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 1.75rem 1.5rem;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .skill-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transition: transform 0.3s;
+  }
+  .skill-card:hover::before { transform: scaleX(1); }
+  .skill-card:hover { transform: translateY(-6px); border-color: rgba(108,99,255,0.4); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .skill-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .skill-name { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.75rem; }
+  .skill-tag { font-size: 0.7rem; color: var(--accent); background: rgba(108,99,255,0.1); padding: 0.15rem 0.55rem; border-radius: 4px; }
+
+  /* PROJECTS */
+  #projects { padding: 7rem 5%; }
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem; max-width: 1100px; margin: 0 auto;
+  }
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: flex; flex-direction: column;
+  }
+  .project-card:hover { transform: translateY(-8px); box-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 0 40px rgba(108,99,255,0.1); }
+  .project-thumb {
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem; position: relative; overflow: hidden;
+  }
+  .project-thumb::before {
+    content: ''; position: absolute; inset: 0;
+    background: inherit; filter: blur(0px);
+    transition: transform 0.4s;
+  }
+  .project-card:hover .project-thumb::before { transform: scale(1.05); }
+  .thumb-ai { background: linear-gradient(135deg, #1a1a3e, #2d1b69, #6c63ff22); }
+  .thumb-ecom { background: linear-gradient(135deg, #1a2e1a, #1b4d2d, #43e97b22); }
+  .thumb-qr { background: linear-gradient(135deg, #2e1a2e, #4d1b4d, #ff6584,22); }
+  .thumb-crud { background: linear-gradient(135deg, #2e2a1a, #4d401b, #ffd54f22); }
+  .thumb-yt { background: linear-gradient(135deg, #2e1a1a, #4d1b1b, #ff000022); }
+  .thumb-courses { background: linear-gradient(135deg, #0f1a2e, #1b3a5c, #2d6a9f, #6c63ff33); }
+  .thumb-ey { background: linear-gradient(135deg, #2e1a24, #4d2040, #ff658433, #8b5cf622); }
+  .project-icon { font-size: 3.5rem; z-index: 1; filter: drop-shadow(0 0 20px rgba(108,99,255,0.5)); }
+  .project-body { padding: 1.75rem; flex: 1; display: flex; flex-direction: column; }
+  .project-cat { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  .project-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .project-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.7; flex: 1; }
+  .project-stack { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.2rem; }
+  .stack-tag { font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 6px; background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid rgba(255,255,255,0.08); }
+  .project-links { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+  .project-link {
+    font-size: 0.8rem; color: var(--accent); text-decoration: none;
+    border: 1px solid rgba(108,99,255,0.3); padding: 0.4rem 0.9rem; border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .project-link:hover { background: rgba(108,99,255,0.15); border-color: var(--accent); }
+
+  /* YOUTUBE */
+  #youtube { padding: 6rem 5%; }
+  .yt-card {
+    max-width: 800px; margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 28px; padding: 3rem;
+    display: flex; gap: 3rem; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .yt-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: linear-gradient(90deg, #ff0000, #ff6584, var(--accent));
+  }
+  .yt-icon-wrap {
+    flex-shrink: 0; width: 100px; height: 100px;
+    background: rgba(255,0,0,0.12); border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+    border: 1px solid rgba(255,0,0,0.2);
+    animation: float 4s ease-in-out infinite;
+  }
+  .yt-stats { display: flex; gap: 2rem; margin: 1rem 0; }
+  .yt-stat-num { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: #ff6584; }
+  .yt-stat-label { font-size: 0.75rem; color: var(--muted); }
+  .yt-topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .yt-topic { font-size: 0.78rem; padding: 0.3rem 0.8rem; border-radius: 8px; background: rgba(255,101,132,0.1); color: #ff9ab0; border: 1px solid rgba(255,101,132,0.2); }
+
+  /* EXPERIENCE */
+  #experience { padding: 6rem 5%; }
+  .exp-timeline { max-width: 800px; margin: 0 auto; position: relative; }
+  .exp-timeline::before {
+    content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+  .exp-item {
+    padding: 0 0 3rem 60px; position: relative;
+  }
+  .exp-dot {
+    position: absolute; left: 12px; top: 6px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+    box-shadow: 0 0 12px var(--glow);
+  }
+  .exp-year { font-size: 0.78rem; color: var(--accent); letter-spacing: 0.08em; font-weight: 500; margin-bottom: 0.4rem; }
+  .exp-role { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .exp-org { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.75rem; }
+  .exp-bullets { list-style: none; }
+  .exp-bullets li { font-size: 0.875rem; color: var(--muted); padding: 0.25rem 0; padding-left: 1rem; position: relative; line-height: 1.6; }
+  .exp-bullets li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 0.75rem; top: 0.35rem; }
+
+  /* CLIENT CONTACT */
+  #contact { padding: 7rem 5%; }
+  .contact-wrap { max-width: 780px; margin: 0 auto; }
+  .contact-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 28px; padding: 3rem; position: relative; overflow: hidden;
+  }
+  .contact-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at top right, rgba(108,99,255,0.08), transparent 60%);
+    pointer-events: none;
+  }
+  .contact-intro { font-size: 0.95rem; color: var(--muted); line-height: 1.7; margin-bottom: 2rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 0.8rem; font-weight: 500; color: var(--muted); letter-spacing: 0.05em; }
+  .form-input, .form-select, .form-textarea {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 0.85rem 1rem;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s, background 0.2s;
+    resize: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent); background: rgba(108,99,255,0.06);
+  }
+  .form-select option { background: var(--bg2); }
+  .form-textarea { min-height: 140px; }
+  .form-submit-actions {
+    display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;
+  }
+  .form-submit {
+    flex: 1; min-width: 200px; padding: 1rem;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border: none; border-radius: 14px;
+    color: #fff; font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+    cursor: none; letter-spacing: 0.05em;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 24px rgba(108,99,255,0.35);
+  }
+  .form-submit:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(108,99,255,0.55); }
+  .form-submit:active { transform: scale(0.98); }
+  .form-submit-wa {
+    flex: 1; min-width: 200px; padding: 1rem;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border: none; border-radius: 14px;
+    color: #fff; font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+    cursor: none; letter-spacing: 0.05em;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 24px rgba(37,211,102,0.35);
+  }
+  .form-submit-wa:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(37,211,102,0.55); }
+  .form-submit-wa:active { transform: scale(0.98); }
+  .contact-info {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem;
+    padding-top: 2rem; border-top: 1px solid var(--border);
+  }
+  .info-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.875rem; color: var(--muted);
+  }
+  .info-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(108,99,255,0.1); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .info-link { color: var(--accent); text-decoration: none; font-size: 0.82rem; }
+  .info-link:hover { text-decoration: underline; }
+
+  /* Toast notification */
+  #toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--bg3); border: 1px solid var(--accent);
+    border-radius: 14px; padding: 1rem 1.5rem;
+    color: var(--text); font-size: 0.9rem; z-index: 200;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 320px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast strong { color: var(--accent3); }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem 5%; text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.83rem;
+  }
+  footer span { color: var(--accent); }
+
+  /* Intersection observer animations */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .about-visual { display: none; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .contact-info { grid-template-columns: 1fr; }
+    .yt-card { flex-direction: column; }
+    nav { padding: 1rem; }
+    .nav-links { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">PR.</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#youtube">YouTube</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Hire Me</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-tag"><span class="social-dot"></span> &nbsp; Available for freelance</div>
+  <h1 class="hero-name">Peter <span>Rafat</span></h1>
+  <p class="hero-sub">Frontend Developer crafting beautiful, responsive web experiences with Angular, TypeScript & modern CSS — based in Assiut, Egypt.</p>
+  <div class="hero-ctas">
+    <a href="#projects" class="btn-primary">View My Work</a>
+    <a href="#contact" class="btn-outline">Hire Me</a>
+  </div>
+  <div class="hero-socials">
+    <a href="https://github.com/PeterRafat" target="_blank">⌥ GitHub</a>
+    <a href="https://www.linkedin.com/in/peter-rafat" target="_blank">◈ LinkedIn</a>
+    <a href="https://youtube.com/@FrontendWithPeter" target="_blank">▷ YouTube</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar reveal">
+  <div class="stat-item">
+    <div class="stat-num">50+</div>
+    <div class="stat-label">Students Taught</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">8+</div>
+    <div class="stat-label">Projects Built</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">180+</div>
+    <div class="stat-label">YouTube Subscribers</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">3.41</div>
+    <div class="stat-label">University GPA</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">2×</div>
+    <div class="stat-label">ECPC Contestant</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-rings"></div>
+      <div class="about-avatar">
+        <img src="profile.jpg" alt="Peter Rafat — Frontend Developer" width="272" height="272" />
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <div class="section-tag">About Me</div>
+      <h2>Builder. Teacher. Creator.</h2>
+      <p>I'm a Frontend Developer from Assiut, Egypt — graduated from the Egyptian E-Learning University (EELU) with a degree in Computers & Information Technology (GPA 3.41).</p>
+      <p>I specialize in Angular 17, TypeScript, and responsive design. I've built everything from AI-powered quiz platforms to full e-commerce stores. I'm also passionate about teaching — I've introduced 75+ students to web development through schools, churches, and my YouTube channel.</p>
+      <p>When I'm not coding, I'm competing in ECPC algorithmic contests or recording my next tutorial on <strong style="color:var(--text)">FrontendWithPeter</strong>.</p>
+      <div class="about-chips">
+        <span class="chip">Angular 17</span>
+        <span class="chip">TypeScript</span>
+        <span class="chip">JavaScript</span>
+        <span class="chip">HTML5 / CSS3</span>
+        <span class="chip">Bootstrap 5</span>
+        <span class="chip">.NET APIs</span>
+        <span class="chip">Git / GitHub</span>
+        <span class="chip">C++ / ICPC</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" style="background: rgba(16,16,24,0.4);">
+  <div class="section-header reveal">
+    <div class="section-tag">What I Know</div>
+    <h2 class="section-title">Skills & Tools</h2>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">⚡</div>
+      <div class="skill-name">Frontend Dev</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Angular 17</span>
+        <span class="skill-tag">TypeScript</span>
+        <span class="skill-tag">JavaScript</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🎨</div>
+      <div class="skill-name">UI Styling</div>
+      <div class="skill-tags">
+        <span class="skill-tag">HTML5</span>
+        <span class="skill-tag">CSS3</span>
+        <span class="skill-tag">Bootstrap 5</span>
+        <span class="skill-tag">Figma</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🔌</div>
+      <div class="skill-name">Backend Integration</div>
+      <div class="skill-tags">
+        <span class="skill-tag">REST APIs</span>
+        <span class="skill-tag">.NET API</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🤖</div>
+      <div class="skill-name">AI Tools</div>
+      <div class="skill-tags">
+        <span class="skill-tag">GitHub Copilot</span>
+        <span class="skill-tag">Claude</span>
+        <span class="skill-tag">Cursor</span>
+        <span class="skill-tag">Qoder</span>
+        <span class="skill-tag">Trae</span>
+        <span class="skill-tag">VS Code AI</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🧩</div>
+      <div class="skill-name">Algorithms</div>
+      <div class="skill-tags">
+        <span class="skill-tag">C++</span>
+        <span class="skill-tag">ECPC / ICPC</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🛠️</div>
+      <div class="skill-name">Dev Tools</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Git</span>
+        <span class="skill-tag">GitHub</span>
+        <span class="skill-tag">VS Code</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <div class="section-tag">My Work</div>
+    <h2 class="section-title">Featured Projects</h2>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <div class="project-thumb thumb-courses">
+        <div class="project-icon">📚</div>
+      </div>
+      <div class="project-body">
+        <div class="project-cat">Full-Stack Web App · 3 User Roles</div>
+        <h3 class="project-title">Ittjah — Online Learning Platform</h3>
+        <p class="project-desc">A complete e-learning platform like Udemy with 3 roles — students browse &amp; enroll in courses, watch video lessons, and instructors/admins manage all content from a dedicated dashboard. Features search &amp; filtering, embedded video player, secure auth, and full responsive design.</p>
+        <div class="project-stack">
+          <span class="stack-tag">Angular 17</span>
+          <span class="stack-tag">TypeScript</span>
+          <span class="stack-tag">Bootstrap 5</span>
+          <span class="stack-tag">REST API</span>
+          <span class="stack-tag">Git &amp; GitHub</span>
+        </div>
+        <div class="project-links">
+          <a href="https://www.ittjah.com" target="_blank" rel="noopener noreferrer" class="project-link">↗ Live</a>
+          <a href="https://github.com/PeterRafat/courses-site" target="_blank" rel="noopener noreferrer" class="project-link">↗ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb thumb-ey">
+        <div class="project-icon">👗</div>
+      </div>
+      <div class="project-body">
+        <div class="project-cat">Full-Stack E-Commerce Application</div>
+        <h3 class="project-title">EY Store — Clothes E-Commerce Platform</h3>
+        <p class="project-desc">A fully functional clothes e-commerce store with real backend powered by Supabase. Customers can browse, filter, add to cart, checkout, and leave reviews — with a complete admin panel to manage everything. Deployed live on a custom domain with secure auth and responsive UI.</p>
+        <div class="project-stack">
+          <span class="stack-tag">Angular 17</span>
+          <span class="stack-tag">TypeScript</span>
+          <span class="stack-tag">Bootstrap 5</span>
+          <span class="stack-tag">Supabase</span>
+        </div>
+        <div class="project-links">
+          <a href="https://www.eystore.org" target="_blank" rel="noopener noreferrer" class="project-link">↗ Live</a>
+          <a href="https://github.com/PeterRafat/clothes-store" target="_blank" rel="noopener noreferrer" class="project-link">↗ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb thumb-ai">
+        <div class="project-icon">🧠</div>
+      </div>
+      <div class="project-body">
+        <div class="project-cat">Graduation Project · 2025</div>
+        <h3 class="project-title">AI-Powered Quiz Generator</h3>
+        <p class="project-desc">Full platform with teacher/student roles. Teachers create quizzes manually or by uploading PDFs — the AI extracts questions automatically. Students join classrooms via room ID. Boosted dev productivity 20–30% with AI coding assistants.</p>
+        <div class="project-stack">
+          <span class="stack-tag">Angular 17</span>
+          <span class="stack-tag">Bootstrap</span>
+          <span class="stack-tag">.NET API</span>
+          <span class="stack-tag">GitHub Copilot</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/PeterRafat/FrontEnd" target="_blank" class="project-link">↗ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb thumb-ecom">
+        <div class="project-icon">🛒</div>
+      </div>
+      <div class="project-body">
+        <div class="project-cat">E-Commerce</div>
+        <h3 class="project-title">Full E-Commerce Store</h3>
+        <p class="project-desc">Dynamic online store with product listing, admin order management, and a custom T-shirt designer tool. Built with Angular 17 standalone components and connected to a .NET backend API.</p>
+        <div class="project-stack">
+          <span class="stack-tag">Angular 17</span>
+          <span class="stack-tag">Bootstrap</span>
+          <span class="stack-tag">.NET API</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/PeterRafat/infinity-freelancee" target="_blank" class="project-link">↗ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb thumb-qr">
+        <div class="project-icon">📱</div>
+      </div>
+      <div class="project-body">
+        <div class="project-cat">Tool / Utility</div>
+        <h3 class="project-title">QR Code Generator</h3>
+        <p class="project-desc">Responsive web app that instantly generates QR codes from any text or URL. Features input validation, error handling, and animated feedback for a smooth user experience.</p>
+        <div class="project-stack">
+          <span class="stack-tag">HTML</span>
+          <span class="stack-tag">CSS</span>
+          <span class="stack-tag">JavaScript</span>
+        </div>
+        <div class="project-links">
+          <a href="https://qr-code-generator-72ii8t2rq-peters-projects-8e4d52a7.vercel.app/" target="_blank" class="project-link">↗ Demo</a>
+          <a href="https://github.com/PeterRafat/QR-Code-generator" target="_blank" class="project-link">↗ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb thumb-crud" style="background: linear-gradient(135deg, #1e1a0a, #3d3010, #ffd54f22);">
+        <div class="project-icon">📋</div>
+      </div>
+      <div class="project-body">
+        <div class="project-cat">Dashboard / CRUD</div>
+        <h3 class="project-title">CRUD Product System</h3>
+        <p class="project-desc">Full product management dashboard with real-time total calculations, live search, and local storage persistence. Clean and practical data management UI.</p>
+        <div class="project-stack">
+          <span class="stack-tag">HTML</span>
+          <span class="stack-tag">CSS</span>
+          <span class="stack-tag">JavaScript</span>
+        </div>
+        <div class="project-links">
+          <a href="https://peterrafat.github.io/CRUDS/" target="_blank" class="project-link">↗ Demo</a>
+          <a href="https://github.com/PeterRafat/CRUDS" target="_blank" class="project-link">↗ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- YOUTUBE -->
+<section id="youtube" style="background: rgba(16,16,24,0.4);">
+  <div class="section-header reveal">
+    <div class="section-tag">Content</div>
+    <h2 class="section-title">YouTube Channel</h2>
+  </div>
+  <div class="yt-card reveal">
+    <div class="yt-icon-wrap">▶️</div>
+    <div style="flex:1">
+      <h3 style="font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:700; margin-bottom:0.4rem;">FrontendWithPeter</h3>
+      <p style="color:var(--muted); font-size:0.875rem; line-height:1.7; margin-bottom:1rem;">I teach frontend development step by step — from HTML basics to Angular 17. Structured playlists designed so complete beginners can follow along and build real projects.</p>
+      <div class="yt-stats">
+        <div>
+          <div class="yt-stat-num">180+</div>
+          <div class="yt-stat-label">Subscribers</div>
+        </div>
+        <div>
+          <div class="yt-stat-num">6k+</div>
+          <div class="yt-stat-label">Total views</div>
+        </div>
+        <div>
+          <div class="yt-stat-num">1 mo</div>
+          <div class="yt-stat-label">Launched Aug 2025</div>
+        </div>
+      </div>
+      <div class="yt-topics">
+        <span class="yt-topic">HTML</span>
+        <span class="yt-topic">CSS</span>
+        <span class="yt-topic">JavaScript</span>
+        <span class="yt-topic">TypeScript</span>
+        <span class="yt-topic">Bootstrap</span>
+        <span class="yt-topic">Angular</span>
+      </div>
+      <div style="margin-top:1.25rem;">
+        <a href="https://youtube.com/@FrontendWithPeter" target="_blank" class="btn-primary" style="display:inline-block; font-size:0.85rem; padding:0.65rem 1.5rem;">Watch on YouTube ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <div class="section-tag">Journey</div>
+    <h2 class="section-title">Experience</h2>
+  </div>
+  <div class="exp-timeline">
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-year">2024 – 2025</div>
+      <div class="exp-role">Mentor & Contestant</div>
+      <div class="exp-org">ICPC EELU Assiut Team</div>
+      <ul class="exp-bullets">
+        <li>Mentored 15+ students in algorithmic problem-solving and competitive programming</li>
+        <li>Competed in 2 consecutive ECPC contests, strengthening teamwork and speed under pressure</li>
+      </ul>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-year">2023</div>
+      <div class="exp-role">Frontend Mentor & Instructor</div>
+      <div class="exp-org">Enrasty School – Assiut</div>
+      <ul class="exp-bullets">
+        <li>Taught 50+ students (ages 13–16) HTML, CSS, and JavaScript via Code.org, Code for Life, and W3Schools</li>
+        <li>Designed interactive lessons and real-world projects to build coding confidence</li>
+      </ul>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-year">2023</div>
+      <div class="exp-role">Scratch Programming Instructor</div>
+      <div class="exp-org">Ava Makar Church – Assiut</div>
+      <ul class="exp-bullets">
+        <li>Introduced 25+ younger students to Scratch programming and computational thinking through visual projects</li>
+      </ul>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-year">Ongoing</div>
+      <div class="exp-role">Freelance Frontend Developer</div>
+      <div class="exp-org">Remote / Assiut</div>
+      <ul class="exp-bullets">
+        <li>Delivered multiple client projects using Angular 17, Bootstrap, and .NET APIs</li>
+        <li>Developed responsive, user-friendly web applications tailored to each client's needs</li>
+      </ul>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-year">Aug 2025</div>
+      <div class="exp-role">Content Creator</div>
+      <div class="exp-org">YouTube — FrontendWithPeter</div>
+      <ul class="exp-bullets">
+        <li>Launched frontend development channel, reaching 100+ subscribers and 900+ views in the first month</li>
+        <li>Producing beginner-friendly tutorials with structured playlists</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / HIRE ME -->
+<section id="contact" style="background: rgba(16,16,24,0.4);">
+  <div class="contact-wrap">
+    <div class="section-header reveal">
+      <div class="section-tag">Work With Me</div>
+      <h2 class="section-title">Let's Build Something</h2>
+    </div>
+    <div class="contact-card reveal">
+      <p class="contact-intro">Got a project in mind? Fill in the form below, then send it via <strong>Email</strong> or <strong>WhatsApp</strong> — your details will be included automatically.</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Your Name *</label>
+          <input type="text" class="form-input" id="client-name" placeholder="Ahmed Mohamed" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Email *</label>
+          <input type="email" class="form-input" id="client-email" placeholder="ahmed@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-input" id="client-phone" placeholder="+20 1XX XXX XXXX" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Type *</label>
+          <select class="form-select" id="project-type">
+            <option value="">Select a type…</option>
+            <option>Landing Page / Business Site</option>
+            <option>E-Commerce Store</option>
+            <option>Dashboard / Admin Panel</option>
+            <option>Portfolio Website</option>
+            <option>Web Application (Angular)</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Budget (EGP or USD)</label>
+          <input type="text" class="form-input" id="client-budget" placeholder="e.g. 5,000 EGP" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Timeline</label>
+          <select class="form-select" id="client-timeline">
+            <option value="">Select timeline…</option>
+            <option>Less than 1 week</option>
+            <option>1–2 weeks</option>
+            <option>2–4 weeks</option>
+            <option>1–2 months</option>
+            <option>Flexible</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Project Details *</label>
+          <textarea class="form-textarea" id="client-message" placeholder="Describe your project — what pages you need, features, any design preferences, reference sites you like…"></textarea>
+        </div>
+      </div>
+      <div class="form-submit-actions">
+        <button type="button" class="form-submit" onclick="handleSubmitEmail()">Send via Email →</button>
+        <button type="button" class="form-submit-wa" onclick="handleSubmitWhatsApp()">Send via WhatsApp →</button>
+      </div>
+
+      <div class="contact-info">
+        <div class="info-item">
+          <div class="info-icon">📧</div>
+          <div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-bottom:2px;">Email</div>
+            <a href="mailto:peterrafat899@gmail.com" class="info-link">peterrafat899@gmail.com</a>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">📞</div>
+          <div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-bottom:2px;">Phone / WhatsApp</div>
+            <a href="https://web.whatsapp.com/send?phone=201287836186" target="_blank" rel="noopener noreferrer" class="info-link">01287836186</a> --
+            <a href="https://web.whatsapp.com/send?phone=201556161817" target="_blank" rel="noopener noreferrer" class="info-link">01556161817</a>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">📍</div>
+          <div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-bottom:2px;">Location</div>
+            <span style="font-size:0.82rem;">Assiut, Egypt</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">⚡</div>
+          <div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-bottom:2px;">Response Time</div>
+            <span style="font-size:0.82rem;">Usually within 24 hours</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Designed & built with ❤️ by <span>Peter Rafat</span> — Frontend Developer, Assiut, Egypt</p>
+  <p style="margin-top:0.5rem;">© 2025 Peter Rafat · <a href="https://github.com/PeterRafat" style="color:var(--accent); text-decoration:none;">GitHub</a> · <a href="https://youtube.com/@FrontendWithPeter" style="color:var(--accent2); text-decoration:none;">YouTube</a></p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+  function lerpCursor() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(lerpCursor);
+  }
+  lerpCursor();
+  document.querySelectorAll('a, button, .project-card, .skill-card, .nav-links a, .form-submit, .form-submit-wa').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      ring.style.width = '52px'; ring.style.height = '52px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  // Intersection observer
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCount(el, target, suffix = '') {
+    let start = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = (Number.isInteger(target) ? Math.round(start) : start.toFixed(2)) + suffix;
+      if (start >= target) clearInterval(timer);
+    }, 25);
+  }
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.stat-num').forEach(el => {
+          const text = el.textContent;
+          const num = parseFloat(text);
+          const suffix = text.replace(num, '');
+          animateCount(el, num, suffix);
+        });
+        statsObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.5 });
+  const statsBar = document.querySelector('.stats-bar');
+  if (statsBar) statsObserver.observe(statsBar);
+
+  // Form submit — Email or WhatsApp (01556161817 → Egypt +20)
+  const WHATSAPP_PHONE = '201556161817';
+
+  function getFormData() {
+    return {
+      name: document.getElementById('client-name').value.trim(),
+      email: document.getElementById('client-email').value.trim(),
+      phone: document.getElementById('client-phone').value.trim(),
+      type: document.getElementById('project-type').value,
+      budget: document.getElementById('client-budget').value.trim(),
+      timeline: document.getElementById('client-timeline').value,
+      msg: document.getElementById('client-message').value.trim()
+    };
+  }
+
+  function validateForm(data) {
+    if (!data.name || !data.email || !data.type || !data.msg) {
+      showToast('⚠️ Please fill in the required fields (Name, Email, Project Type, Details).', false);
+      return false;
+    }
+    return true;
+  }
+
+  function buildInquiryMessage(data) {
+    return (
+      `Hi Peter,\n\nI found your portfolio and I'm interested in a project.\n\n` +
+      `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone || 'N/A'}\n` +
+      `Project Type: ${data.type}\nBudget: ${data.budget || 'N/A'}\nTimeline: ${data.timeline || 'N/A'}\n\n` +
+      `Project Details:\n${data.msg}\n\nLooking forward to hearing from you!`
+    );
+  }
+
+  function handleSubmitEmail() {
+    const data = getFormData();
+    if (!validateForm(data)) return;
+
+    const subject = encodeURIComponent(`[Portfolio] ${data.type} Project Inquiry from ${data.name}`);
+    const body = encodeURIComponent(buildInquiryMessage(data));
+    window.location.href = `mailto:peterrafat899@gmail.com?subject=${subject}&body=${body}`;
+    showToast('✅ Opening your email app… Peter will reply within 24 hours!', true);
+  }
+
+  function buildWhatsAppUrl(message) {
+    const text = encodeURIComponent(message);
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    // Desktop: WhatsApp Web opens chat with your number + pre-filled text
+    if (!isMobile) {
+      return `https://web.whatsapp.com/send?phone=${WHATSAPP_PHONE}&text=${text}`;
+    }
+    // Phone: opens WhatsApp app (or offers Web if app missing)
+    return `https://api.whatsapp.com/send?phone=${WHATSAPP_PHONE}&text=${text}`;
+  }
+
+  function openWhatsApp(message) {
+    const url = buildWhatsAppUrl(message);
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  function handleSubmitWhatsApp() {
+    const data = getFormData();
+    if (!validateForm(data)) return;
+
+    openWhatsApp(buildInquiryMessage(data));
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    showToast(
+      isMobile
+        ? '✅ Opening WhatsApp… tap Send to message Peter (01556161817).'
+        : '✅ Opening WhatsApp Web… choose “use WhatsApp Web”, then click Send to 01556161817.',
+      true
+    );
+  }
+
+  function showToast(message, success) {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = message;
+    toast.style.borderColor = success ? 'var(--accent3)' : 'var(--accent2)';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4500);
+  }
+</script>
+</body>
+</html>
